@@ -1,0 +1,161 @@
+# module.yaml — the manifest JaegerOS's discover_modules() reads to bind
+# this module into the slot system. Copy this to module.yaml (drop the
+# .example suffix) and fill in every field before this module is
+# discoverable. One copy of every truth: nothing else in this repo should
+# restate what's declared here (see CONVENTIONS.md, law 1).
+#
+# Modelled on jaeger_os/nodes/kokoro_tts/module.yaml in JaegerOS — read
+# that file alongside this one if anything below is unclear.
+
+# Stable ecosystem identity. ``id`` is globally unique and survives repo,
+# display-name, and import-package renames. ``name`` is for humans; ``type``
+# identifies the artifact class; ``implementation`` names the provider that
+# fills the stable capability slot (kokoro for tts, whisper for stt, etc.).
+id: "org.jenkinsrobotics.{{slot_name}}.{{implementation_name}}"
+name: "{{REPO_NAME}}"
+type: module
+implementation: "{{implementation_name}}"
+
+# The module's short runtime name — must match the directory name under wherever
+# this module gets discovered from (jaeger_os/nodes/<name>/ or
+# jaeger_os/plugins/<name>/ in-tree; an out-of-tree module root once 0.9's
+# out-of-tree loading lands).
+module: "{{package_name}}"
+
+# The slot this module fills. Most slots are one-module (tts, stt,
+# vision, ...); a few are genuinely multi-module (messaging — discord/
+# telegram/imessage coexist, ANY-OF readiness). Pick the slot name your
+# project's slot registry expects, or invent a new one if this is the
+# first module to fill it.
+slot: "{{slot_name}}"
+
+# Semver. Bump on any change to this file's consumes/produces/tools
+# contract (CONVENTIONS.md "Versioning & pinning") — patch/minor for
+# additive, non-breaking; major for a breaking wire-format or topic
+# rename that needs coordinated updates on the consuming side.
+version: 0.1.0
+
+# The ownership axis (TAXONOMY.md "Module KINDS") — orthogonal to slot:
+# slot says WHAT role this module fills, kind says WHAT IT'S ALLOWED TO
+# TOUCH. Four values:
+#   driver      owns ONE hardware device family, exclusively (device
+#               talk + its middleware + health + config). Exposes ONLY
+#               standardized topics. Swap the device = swap the module.
+#               Nothing outside a driver-kind module may open a device.
+#   processing  software-only, universal by construction — touches
+#               topics, never devices (e.g. a codec, an image op, a
+#               VAD).
+#   engine      fills a capability slot (tts, stt, ...) — the shipped
+#               pattern today (kokoro_tts, whisper_stt).
+#   mind        the agent itself — singleton, slot mind.
+# SHIPPED (JaegerOS 0.9): ModuleSpec validates `kind` against the four
+# values above, and names the offending file if it is something else.
+# Optional — it defaults empty, so a module.yaml written before the field
+# existed still validates.
+kind: "{{kind}}"
+# kind: engine
+
+# ── topics ───────────────────────────────────────────────────────
+#
+# Every topic is a PATH:
+#
+#     /<category>/<class>/<message>
+#     /<category>/<class>/<instance>/<message>     when there is >1
+#
+# Three categories, split by DIRECTION relative to the brain — the one
+# property of a topic that never becomes debatable:
+#
+#   /sense/   input devices: camera, mic, touch, encoders — and derived
+#             readings too (transcript, detections). A reading is an
+#             input whether it came off a wire or out of a model.
+#   /act/     output devices: motor, display, speaker, light, estop.
+#             A display is an actuator that takes pixels the way a
+#             motor is one that takes velocity.
+#   /sys/     the framework's own traffic: health, node meta, tracing.
+#
+# The CLASS segment names the DEVICE, and one device's whole
+# conversation lives under one prefix — its command, its data, and its
+# feedback. Subscribe to /act/display/face0/ and you see all of it.
+# Do not split feedback into a separate category; that scatters one
+# device across two trees.
+#
+# Declare CANONICAL (instance-free) topics here. The runtime binds
+# instances: two cameras publish /sense/camera/cam0/image_raw and
+# /sense/camera/cam1/image_raw, and both resolve back to the single
+# /sense/camera/image_raw the contract registers. A subscriber to
+# /sense/camera/cam0/ never RECEIVES cam1 — the transport filters by
+# prefix, so the broker never forwards it.
+#
+# Instance ids are STABLE and OPAQUE: `cam0`, never `left_camera`.
+# Human-facing names live in the topology manifest and can be renamed
+# freely because nothing routes on them. This is where JaegerOS
+# departs from common ROS practice, where a semantic name in a topic
+# means you can never rename the thing without breaking subscribers.
+#
+# Everything declared here must already exist in
+# jaeger_os.contract.topics — dev/tests/test_framework_standards.py
+# fails the build otherwise. A topic that is not in the contract binds
+# a node to something nothing publishes, and the failure is SILENT:
+# subscribe succeeds, delivery never happens.
+
+# Bus topics this module SUBSCRIBES to (the commands it acts on).
+# Empty list if this module only produces (e.g. a pure sensor).
+consumes: []
+# consumes: [/act/{{device_class}}/play, /act/{{device_class}}/stop]
+
+# Bus topics this module PUBLISHES (the results/acks it produces).
+#
+# If this module produces at a RATE (frames, audio chunks, samples), add
+# a telemetry topic here too — measured rate vs target, items emitted,
+# items dropped, processing time, queue depth — published on a fixed low
+# cadence, never per item. health() answers "is it alive"; it does not
+# answer "is it keeping up". Keep telemetry OFF the data topic so a host
+# can monitor the module without subscribing to its full output stream.
+produces: []
+# produces: [/act/{{device_class}}/frame, /act/{{device_class}}/state,
+#            /act/{{device_class}}/stats]
+
+# AGENTIC I/O — the second of this module's two I/O surfaces. The topics
+# above serve any consumer; these serve a MODEL, and can be shaped for
+# what a model is good at: coarse-grained, named, described, returning
+# results phrased for a language model. (The tool ↔ node contract: "a
+# tool does the networking, the node does the execution" — the tool call
+# becomes a bus publish + a correlation-ID wait for the ack on one of the
+# `produces` topics above.)
+#
+# Declare the MECHANISM, never the POLICY:
+#     play_animation(asset_path, adapter)     mechanism  ✅
+#     set_avatar_state(emotion="happy")       policy     ❌
+# The second needs a character's emotion->asset table — content owned by
+# the consumer, not by the engine. See CONVENTIONS.md "Designing a
+# module".
+#
+# An empty list is rarely right: a module with topics but no tools offers
+# a capability an agent cannot reach.
+tools: []
+# tools: [do_the_thing]
+
+# Dotted path to the factory function module discovery calls to build a
+# live node on an injected bus: `factory(bus, config) -> Node`. Must be
+# importable from this module's __init__.py (or the file it points at).
+factory: "{{package_name}}:make_{{package_name}}_node"
+
+# This module's group/key in the settings catalog — must match the
+# Pydantic model exported from config.py (see config.py.example). Leave
+# blank (or delete this line) if the module ships no configurable
+# settings.
+config: "{{package_name}}"
+
+# The third-party libraries this module's engine actually imports at
+# runtime. The availability gate probes these with
+# importlib.util.find_spec BEFORE reporting this module's tools
+# available — so a missing optional dependency degrades to "tool
+# unavailable" instead of a crash at agent boot.
+requires_libraries: []
+# requires_libraries: [some_pip_package]
+
+# Restrict this module to specific platforms when it shells out to a
+# platform-only API (e.g. AppleScript, CoreAudio). Omit entirely for
+# platform-agnostic modules. Valid values mirror sys.platform: darwin,
+# linux, win32.
+# requires_platform: [darwin]

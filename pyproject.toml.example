@@ -1,0 +1,143 @@
+# {{REPO_NAME}} — packaging + dev-tooling config.
+#
+# Copy this to pyproject.toml (gitignored — see .gitignore) after filling
+# in the checklist markers. Modelled on JaegerOS's own pyproject.toml:
+# editable install, version single-sourced from the package's __init__.py,
+# runtime deps single-sourced from requirements.txt.
+#
+# Every block below that is not obvious carries the reason it exists.
+# Two shipped engine modules (jaeger-whisper-stt, jaeger-kokoro-tts) each
+# had to discover the packaging rules the hard way, from a broken install
+# rather than from here. That is what this file is for.
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "{{package_name}}"
+description = "{{DESCRIPTION}}"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+
+# Both are dynamic, so NEITHER may also appear as a static key below.
+# `dynamic = ["dependencies"]` plus a `[project] dependencies = [...]`
+# key is not a warning — setuptools refuses to build at all:
+#   "You cannot provide a value for `project.dependencies` and list it
+#    under `project.dynamic` at the same time"
+# The pin every module/hardware-package/project repo carries — the range
+# of JaegerOS releases this repo is proven against — therefore lives in
+# requirements.txt, NOT here. Contract changes on the JaegerOS side
+# (topics, module.yaml fields, the capability-layer API) bump that range;
+# see CONVENTIONS.md "Versioning & pinning".
+dynamic = ["version", "dependencies"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff"]
+
+# For a machine with NO framework installed. JaegerOS is not on PyPI, so
+# the `jaeger-os>=X.Y` line at the top of requirements.txt cannot resolve
+# from nothing.
+#
+# OPTIONAL on purpose. A URL dependency forces pip to reinstall that
+# exact source even when a newer, satisfying jaeger-os is already
+# present — as a normal dependency that silently DOWNGRADES the framework
+# under a running app. As an extra you only get it when you ask, which is
+# exactly when you have nothing to lose.
+#
+#   pip install -e .                 framework already present
+#   pip install -e ".[bootstrap]"    fresh machine
+bootstrap = [
+  "jaeger-os @ git+https://github.com/JenkinsRobotics/JaegerOS@master",
+]
+
+# A standalone driver so the module can be exercised with no app around
+# it — `list`, `run`, `bench`, `doctor`, whatever fits. Optional, but the
+# shipped modules both have one and it is what makes "works in the CLI"
+# evidence rather than a separate code path. Delete if this repo has no
+# CLI.
+# [project.scripts]
+# {{package_name_hyphenated}} = "{{package_name}}.cli:main"
+
+# NOT optional for an engine module. This is the out-of-tree
+# discover_modules() seam: JaegerOS finds this module's module.yaml
+# WITHOUT ever naming the package — it only knows the entry-point group.
+# Without this the slot never gets claimed, and the failure is silent:
+# the app boots, the node is simply missing.
+[project.entry-points."jaeger_os.module_roots"]
+{{package_name}} = "{{package_name}}.module_roots:roots"
+
+[tool.setuptools.dynamic]
+version = {attr = "{{package_name}}.__version__"}
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.packages.find]
+# NO `where = ["src"]`. The package directory sits beside pyproject.toml
+# at the repo root — `{{package_name}}/`, exactly as this template ships
+# it — not under a src/ directory. Pointing `where` at a src/ that does
+# not exist finds ZERO packages, and pip reports success: you get an
+# installed distribution containing nothing, and the ImportError shows up
+# later somewhere unrelated.
+include = ["{{package_name}}*"]
+# Tests are not part of the distribution. They are also the largest
+# source of generated __pycache__, so excluding them keeps bytecode out
+# of the wheel for free.
+exclude = ["{{package_name}}.tests*"]
+
+[tool.setuptools.package-data]
+# module.yaml is not a .py file, so setuptools does NOT pick it up
+# automatically — it ships only because this line says so.
+#
+# An editable install masks its absence completely: the import path
+# points back at the source tree, so the manifest "works" by accident and
+# every local test passes. The failure only appears in a REAL install
+# (`pip install {{package_name}} @ git+...`), where the module imports
+# fine, claims no slot, and the app boots one node short with no error.
+#
+# Keep this an ALLOWLIST, not a recursive glob. `["**/*"]` also sweeps up
+# __pycache__ when it happens to exist in the source tree — .pyc files in
+# a wheel, including pytest-versioned test bytecode. A .pyc whose .py no
+# longer matches is still importable, which makes that a stale-code
+# hazard rather than just weight, and it makes the artifact
+# non-reproducible. Add real assets here as the module grows them.
+{{package_name}} = ["module.yaml"]
+
+# ─────────────────────────────────────────────────────────────────────
+# BUILD FROM A CLEAN TREE, OR EVERYTHING ABOVE IS ADVISORY.
+#
+# setuptools reuses `build/` and `*.egg-info/SOURCES.txt` from previous
+# builds. A SOURCES.txt written before these rules existed keeps shipping
+# what the OLD config included — so a wheel cut in a working tree that
+# has been built and tested in can carry the test package and its
+# bytecode even though every line above says otherwise.
+#
+# Measured on jaeger-kokoro-tts: identical commit, identical config,
+# 34 wheel members with a stale egg-info present, 16 without. That is
+# the whole difference between a correct release artifact and a wrong
+# one, and nothing in this file can prevent it.
+#
+# Cut every release artifact like this:
+#
+#     rm -rf build dist *.egg-info && python -m build --wheel
+#
+# and ASSERT on the result rather than trusting it. CI does exactly that
+# (.github/workflows/ci.yml, "wheel carries module.yaml and no
+# bytecode") — which is also why CI catches this class of bug and a
+# developer machine does not: a fresh checkout has nothing stale to
+# reuse, so the only place it ever reproduces is the machine cutting the
+# release.
+# ─────────────────────────────────────────────────────────────────────
+
+[tool.pytest.ini_options]
+# One location. Point this at a directory that no longer exists and
+# pytest collects nothing WITHOUT complaining — which is how a suite
+# deleted by a refactor stays deleted.
+testpaths = ["{{package_name}}/tests"]
+markers = [
+    "slow: tests that fork real processes or do real network I/O.",
+    "model: tests that load real model weights.",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
