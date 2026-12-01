@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from PIL import Image
 
 ORDERS = ("RGB", "GRB", "BGR", "RBG", "GBR", "BRG")
+TURNS = {0: None, 90: Image.Transpose.ROTATE_270, 180: Image.Transpose.ROTATE_180, 270: Image.Transpose.ROTATE_90}   # PIL turns anticlockwise
 
 
 @dataclass(frozen=True)
@@ -24,8 +25,12 @@ class Calibration:
     brightness: float = 1.0          # 0..1, applied after gamma: a panel at full white draws its full current
     gamma: float = 1.0               # above 1 darkens the mid-tones, as LEDs need (they are brighter than a screen at the same value)
     order: str = "RGB"               # the order the panel's driver wants the three colours in
+    rotate: int = 0                  # how the panel is mounted: a quarter turn at a time, clockwise (0, 90, 180, 270)
+    flip: bool = False               # mounted mirrored left to right (applied before the turn)
 
     def __post_init__(self):
+        if self.rotate not in TURNS or not isinstance(self.flip, bool):
+            raise ValueError(f"Not a panel calibration: {self}")
         if self.order not in ORDERS or not (0 < self.width <= 1024 and 0 < self.height <= 1024 and 0 <= self.brightness <= 1 and 0.5 <= self.gamma <= 4 and 0 < self.fps <= 60):
             raise ValueError(f"Not a panel calibration: {self}")
 
@@ -43,6 +48,12 @@ def convert(rgb, size, cal):
     fitted = image.resize((max(1, round(size[0] * scale)), max(1, round(size[1] * scale))), Image.BOX)
     panel = Image.new("RGB", (cal.width, cal.height))
     panel.paste(fitted, ((cal.width - fitted.width) // 2, (cal.height - fitted.height) // 2))
+    if cal.flip:
+        panel = panel.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    if TURNS[cal.rotate]:
+        panel = panel.transpose(TURNS[cal.rotate])   # a square panel keeps its size; a wide one is described as mounted
+        if panel.size != (cal.width, cal.height):
+            panel = panel.resize((cal.width, cal.height), Image.BOX)
     panel = panel.point(curve(cal) * 3)
     if cal.order != "RGB":
         bands = dict(zip("RGB", panel.split()))

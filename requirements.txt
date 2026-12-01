@@ -3,3 +3,6 @@ pillow>=10.0
 
 # NOT listed yet: jaeger-os. Nothing here imports it until the display driver node lands (STATUS.md);
 # add `jaeger-os>=0.10` then, as a version spec, never a git URL (see jaeger-module-animation/requirements.txt).
+
+# The serial panel driver (display/serial_panel.py). Imported only when a real port is opened.
+pyserial>=3.5
