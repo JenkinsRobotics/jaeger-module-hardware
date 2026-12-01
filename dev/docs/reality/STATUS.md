@@ -2,26 +2,37 @@
 
 > Truthful, or it's worthless. Any commit that changes behavior updates
 > this file in the same commit — see `CONVENTIONS.md` → "STATUS stays
-> truthful." This is a seed; replace everything below once the repo has
-> real history.
+> truthful."
 
-## Current state — {{DATE}}
+## Current state — November 30, 2026
 
-- **Repo:** `{{REPO_NAME}}` — {{DESCRIPTION}}
-- **Version:** see `VERSION` / `pyproject.toml`'s `dynamic` version field
-- **JaegerOS pin:** not yet set — fill in once `pyproject.toml.example`
-  has a real dependency range (see README checklist)
-- **What works:** nothing yet — this is a freshly-scaffolded template
-  instance
-- **What's stubbed:** every `*.example` file under `src/{{package_name}}/`
-  — `module.yaml`, `config.py`, `node.py`, the module-contract test
-- **Known gaps:** (list real ones here as they appear; delete this line
-  once there's real content)
+- **Repo:** `jaeger-module-hardware` (JaegerHardware, `jaeger_hardware`)
+  — the hardware side of a Jaeger robot.
+- **Version:** 0.1.0 (`jaeger_hardware/__init__.py`).
+- **JaegerOS pin:** none yet. Nothing imports `jaeger_os`; the pin lands
+  with the first bus node.
 
-## How to update this file
+### Works
 
-1. Ship a behavior change.
-2. In the same commit, add or edit a line above reflecting the new truth.
-3. If something moves from "planned" to "shipped," delete it from
-   `../roadmap/` (or mark it done there) — don't leave the same fact
-   living in two docs, per `CONVENTIONS.md` law 1.
+- `jaeger_hardware.display.panel`: `Calibration` (size, fps, brightness,
+  gamma, colour order, validated) and `convert()`, which letterboxes a
+  stream frame into the panel, box-averages it down, applies gamma then
+  brightness, and reorders colours. Copied from Mochi's `hardware/panel.py`.
+- `jaeger_hardware.display.stream.panel_stream()`: turns the universal
+  stream's wire frames into wire frames at the panel's size, reading the
+  calibration again for each frame. Copied from Mochi's
+  `interfaces/screen/hardware.py`, with the avatar lookup left to the caller.
+- Tests: `pytest` (9 tests, from Mochi's `dev/tests/test_hardware_output.py`
+  plus one for the stream).
+
+### Not yet here (planned)
+
+- **Mochi still has its own copy.** Mochi's `hardware/` and
+  `interfaces/screen/hardware.py` have not been switched to import this
+  module. Until they are, a fix in one is made in the other.
+- **Display drivers:** nothing yet writes bytes to a real panel (SPI, serial,
+  HUB75, LED ring). JP01's matrix driver is the first candidate.
+- **Bus node and `module.yaml`:** no `driver`-kind node consuming
+  `/act/display/frame` yet, so JaegerOS cannot discover this module.
+- **Standalone runner** (`python -m jaeger_hardware`): not written; it needs a
+  driver to have anything to show.

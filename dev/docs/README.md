@@ -11,5 +11,5 @@ each with a different job — don't mix content across them:
 | [`vision/`](vision/) | **Why, at the highest altitude.** The north-star documents — architecture, positioning, the thing every "where does this go" question gets tested against. Changes rarely; when it does, it's a deliberate ratified decision, not a drive-by edit. |
 
 Module-scoped design notes (a single module's own tradeoffs) live beside
-the module instead — `src/{{package_name}}/docs/DESIGN.md` — not here.
+the module instead — `jaeger_hardware/<kind>/DESIGN.md` — not here.
 This tree is repo-scoped.

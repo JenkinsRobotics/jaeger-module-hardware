@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="{{REPO_NAME}} — {{DESCRIPTION}} Built on JaegerOS, the Jaeger ecosystem's local-first, modular runtime.">
-<meta property="og:title" content="{{REPO_NAME}} — {{TAGLINE}}">
-<meta property="og:description" content="{{DESCRIPTION}}">
+<meta name="description" content="JaegerHardware — Hardware output module for JaegerOS robots: turns the universal avatar stream into what a real panel needs (size, gamma, brightness, colour order) and drives the display. Built on JaegerOS, the Jaeger ecosystem's local-first, modular runtime.">
+<meta property="og:title" content="JaegerHardware — the hardware side of the stream">
+<meta property="og:description" content="Hardware output module for JaegerOS robots: turns the universal avatar stream into what a real panel needs (size, gamma, brightness, colour order) and drives the display.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0d1117">
-<title>{{REPO_NAME}} — {{TAGLINE}}</title>
+<title>JaegerHardware — the hardware side of the stream</title>
 <link rel="icon" type="image/png" href="https://jenkinsrobotics.com/wp-content/uploads/2021/04/cropped-cropped-Jenkins-logo-transparent-1.png">
 <style>
   /* ── Palette + design system CLONED from JROS-site/index.html ──
@@ -267,7 +267,7 @@
     <div class="brand">
       <img class="brand-logo" src="https://jenkinsrobotics.com/wp-content/uploads/2021/04/cropped-cropped-Jenkins-logo-transparent-1.png"
            alt="Jenkins Robotics" width="26" height="26">
-      {{REPO_NAME}}
+      JaegerHardware
     </div>
     <div class="nav-links">
       <a href="#what">What it is</a>
@@ -275,7 +275,7 @@
       <a href="#architecture">Architecture</a>
       <a href="#install">Install</a>
       <a href="#roadmap">Roadmap</a>
-      <a class="btn" href="https://github.com/JenkinsRobotics/{{REPO_NAME}}" target="_blank" rel="noopener">GitHub →</a>
+      <a class="btn" href="https://github.com/JenkinsRobotics/jaeger-module-hardware" target="_blank" rel="noopener">GitHub →</a>
     </div>
   </div>
 </nav>
@@ -294,23 +294,23 @@
     <div class="dot e"></div>
   </div>
   <div class="wrap">
-    <div class="badge"><span class="dot"></span> {{STATUS_LINE}} · Apache-2.0</div>
+    <div class="badge"><span class="dot"></span> 0.1.0 · panel conversion · Apache-2.0</div>
 
     <div class="hero-logo" aria-hidden="true">
       <img class="hero-mark" src="https://jenkinsrobotics.com/wp-content/uploads/2021/04/cropped-cropped-Jenkins-logo-transparent-1.png"
            alt="Jenkins Robotics" width="88" height="88">
-      <div class="wordmark">{{REPO_NAME}}</div>
+      <div class="wordmark">JaegerHardware</div>
     </div>
 
-    <p class="slogan">// {{TAGLINE}}</p>
+    <p class="slogan">// the hardware side of the stream</p>
 
-    <h1>{{HERO_HEADLINE_PLAIN}} <span class="grad">{{HERO_HEADLINE_ACCENT}}</span></h1>
+    <h1>One stream in, <span class="grad">every panel lit right.</span></h1>
 
-    <p class="lede">{{DESCRIPTION}}</p>
+    <p class="lede">Hardware output module for JaegerOS robots: turns the universal avatar stream into what a real panel needs (size, gamma, brightness, colour order) and drives the display.</p>
 
     <div class="hero-cta">
       <a class="btn primary" href="#install">Get started →</a>
-      <a class="btn" href="https://github.com/JenkinsRobotics/{{REPO_NAME}}" target="_blank" rel="noopener">
+      <a class="btn" href="https://github.com/JenkinsRobotics/jaeger-module-hardware" target="_blank" rel="noopener">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.6-2.8 5.5-5.5 5.8.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/>
         </svg>
@@ -324,9 +324,9 @@
         <span class="ttl">install — bash</span>
         <span style="width:48px"></span>
       </div>
-<pre><span class="cm"># Clone, pin JaegerOS, install editable.</span>
-<span class="pmt">$</span> git clone https://github.com/JenkinsRobotics/{{REPO_NAME}}.git
-<span class="pmt">$</span> cd {{REPO_NAME}}
+<pre><span class="cm"># Clone and install editable.</span>
+<span class="pmt">$</span> git clone https://github.com/JenkinsRobotics/jaeger-module-hardware.git
+<span class="pmt">$</span> cd jaeger-module-hardware
 <span class="pmt">$</span> pip install -e .<span class="blink">▎</span></pre>
     </div>
   </div>
@@ -336,21 +336,15 @@
 <section id="what">
   <div class="wrap">
     <div class="eyebrow">// what it is</div>
-    <h2 class="h">{{WHAT_HEADLINE}}</h2>
-    <p class="sub">{{DESCRIPTION}}</p>
+    <h2 class="h">Where the picture meets the panel.</h2>
+    <p class="sub">Hardware output module for JaegerOS robots: turns the universal avatar stream into what a real panel needs (size, gamma, brightness, colour order) and drives the display.</p>
 
     <p class="sub" style="margin-top: 18px;">
-      Built on <a href="https://github.com/JenkinsRobotics/JaegerOS" target="_blank" rel="noopener">JaegerOS</a>
-      — the framework layer of the Jaeger ecosystem (Bus · Node ·
-      modules/slots · supervisor · safety · contract · capability layer).
-      This repo pins a JaegerOS release; it doesn't fork or edit it.
-    </p>
-
-    <p class="sub" style="margin-top: 18px;">
-      One copy of every truth: the module's contract lives in
-      <code class="inline">module.yaml</code>, nowhere else. See this
-      repo's <code class="inline">CONVENTIONS.md</code> for the full
-      ecosystem ruleset this template is built from.
+      The animation engine draws every avatar into one universal stream. A
+      real panel needs that stream at its own size, brightness, gamma and LED
+      colour order. This module does the conversion; the robot (Mochi, JP01)
+      owns the values. It knows no persona and no pack, and reads the stream's
+      wire format without importing the renderer or the agent.
     </p>
   </div>
 </section>
@@ -360,27 +354,26 @@
   <div class="wrap">
     <div class="center">
       <div class="eyebrow">// capabilities</div>
-      <h2 class="h">{{CAPABILITIES_HEADLINE}}</h2>
-      <p class="sub">Replace these placeholder cards with what this repo actually does — one card per real capability, not aspirational ones. See <code class="inline">CONVENTIONS.md</code> → "No spec ahead of code."</p>
+      <h2 class="h">What it does today.</h2>
     </div>
 
     <div class="feature-grid">
       <div class="feature">
-        <h3>{{FEATURE_1_TITLE}}</h3>
-        <p>{{FEATURE_1_DESCRIPTION}}</p>
-        <span class="pill">{{FEATURE_1_TAG}}</span>
+        <h3>Panel calibration</h3>
+        <p>Size, frame rate, brightness, gamma and colour order as checked knobs, because a real panel is never quite the one on paper.</p>
+        <span class="pill">display</span>
       </div>
 
       <div class="feature">
-        <h3>{{FEATURE_2_TITLE}}</h3>
-        <p>{{FEATURE_2_DESCRIPTION}}</p>
-        <span class="pill">{{FEATURE_2_TAG}}</span>
+        <h3>Frame conversion</h3>
+        <p>Letterboxes any frame into the panel, averages it down instead of skipping pixels, applies gamma then brightness, and reorders the colours.</p>
+        <span class="pill">display</span>
       </div>
 
       <div class="feature">
-        <h3>{{FEATURE_3_TITLE}}</h3>
-        <p>{{FEATURE_3_DESCRIPTION}}</p>
-        <span class="pill">{{FEATURE_3_TAG}}</span>
+        <h3>Panel stream</h3>
+        <p>Turns the universal stream into a stream at the panel's size, reading the calibration for every frame so changes show at once.</p>
+        <span class="pill">display</span>
       </div>
     </div>
 
@@ -389,8 +382,8 @@
 
     <div class="feature-grid">
       <div class="feature dev">
-        <h3>{{PLANNED_FEATURE_TITLE}}</h3>
-        <p>{{PLANNED_FEATURE_DESCRIPTION}}</p>
+        <h3>Display drivers</h3>
+        <p>Writing the converted bytes to real panels (LED matrix, LED ring), starting with JP01's, plus a JaegerOS bus node.</p>
         <span class="pill dev">planned</span>
       </div>
     </div>
@@ -401,23 +394,22 @@
 <section id="architecture">
   <div class="wrap">
     <div class="eyebrow">// architecture</div>
-    <h2 class="h">Pinned to JaegerOS, not forked from it.</h2>
+    <h2 class="h">The renderer draws. The hardware converts.</h2>
     <p class="sub">
-      This repo composes onto the Jaeger ecosystem's tier map — see the
-      <a href="https://github.com/JenkinsRobotics/JaegerOS" target="_blank" rel="noopener">JaegerOS</a>
-      repo for the full architecture this template serves.
+      One stream from the animation engine; every display reads it and turns
+      it into its own form. A JaegerOS bus node is planned.
     </p>
 
     <div class="arch">
       <div class="arch-box">
         <h4>// this repo</h4>
-        <h3>{{REPO_NAME}}</h3>
-        <p>{{DESCRIPTION}} Declares its contract in <code class="inline">module.yaml</code> (slot, topics, tools, requirements) — the single source of truth for what this repo consumes and produces.</p>
+        <h3>JaegerHardware</h3>
+        <p>Panel conversion and the panel stream. Display drivers come next.</p>
       </div>
       <div class="arch-box">
-        <h4>// pinned framework</h4>
-        <h3>JaegerOS</h3>
-        <p>Bus · Node · modules/slots · supervisor · safety · contract · capability layer. This repo builds on a pinned release; JaegerOS itself is never edited to make this repo work.</p>
+        <h4>// reads from</h4>
+        <h3>JaegerAnimation</h3>
+        <p>Reads packs, draws any look, and publishes the universal stream: 8-byte header, then RGB rows. This module reads that wire format and never imports the engine.</p>
       </div>
     </div>
   </div>
@@ -434,24 +426,22 @@
         <span class="n">1</span>
         <h3>Clone</h3>
         <p>Standard clone — no special install location required.</p>
-        <pre><span class="pmt">$</span> git clone https://github.com/JenkinsRobotics/{{REPO_NAME}}.git
-<span class="pmt">$</span> cd {{REPO_NAME}}</pre>
+        <pre><span class="pmt">$</span> git clone https://github.com/JenkinsRobotics/jaeger-module-hardware.git
+<span class="pmt">$</span> cd jaeger-module-hardware</pre>
       </div>
 
       <div class="step">
         <span class="n">2</span>
-        <h3>Pin + install</h3>
-        <p>Fill in the JaegerOS version range, then install editable.</p>
-        <pre><span class="pmt">$</span> cp pyproject.toml.example pyproject.toml
-<span class="cm"># edit the jaeger-os dependency range, then:</span>
-<span class="pmt">$</span> pip install -e .</pre>
+        <h3>Install</h3>
+        <p>Python 3.11 or 3.12, editable, with the test tools.</p>
+        <pre><span class="pmt">$</span> pip install -e ".[dev]"</pre>
       </div>
 
       <div class="step">
         <span class="n">3</span>
-        <h3>Prove the contract</h3>
-        <p>The module-contract smoke test proves the manifest parses and the factory builds a live node — no real hardware or models needed.</p>
-        <pre><span class="pmt">$</span> pytest src/{{package_name}}/tests</pre>
+        <h3>Run the tests</h3>
+        <p>Conversion, letterboxing, levels, colour order and the panel stream, with no panel attached.</p>
+        <pre><span class="pmt">$</span> pytest</pre>
       </div>
     </div>
   </div>
@@ -461,25 +451,25 @@
 <section id="roadmap">
   <div class="wrap">
     <div class="eyebrow">// roadmap</div>
-    <h2 class="h">{{ROADMAP_HEADLINE}}</h2>
+    <h2 class="h">From conversion to drivers.</h2>
 
     <div class="roadmap">
       <div class="milestone done">
-        <h4>{{MILESTONE_1_VERSION}} — Shipped</h4>
-        <h3>{{MILESTONE_1_TITLE}}</h3>
-        <p>{{MILESTONE_1_DESCRIPTION}}</p>
+        <h4>0.1.0 — Shipped</h4>
+        <h3>Panel conversion</h3>
+        <p>Calibration, frame conversion and the panel stream, brought over from Mochi with their tests.</p>
       </div>
 
       <div class="milestone next">
-        <h4>{{MILESTONE_2_VERSION}} — Next</h4>
-        <h3>{{MILESTONE_2_TITLE}}</h3>
-        <p>{{MILESTONE_2_DESCRIPTION}}</p>
+        <h4>0.2.0 — Next</h4>
+        <h3>Robots import it</h3>
+        <p>Mochi and JP01 use this module in place of their own copies, keeping only their calibration values.</p>
       </div>
 
       <div class="milestone">
         <h4>Later</h4>
-        <h3>{{MILESTONE_3_TITLE}}</h3>
-        <p>{{MILESTONE_3_DESCRIPTION}}</p>
+        <h3>Drivers and a bus node</h3>
+        <p>Real panel drivers and a driver-kind node on /act/display/frame that JaegerOS can discover.</p>
       </div>
     </div>
   </div>
@@ -492,7 +482,7 @@
       <img src="https://jenkinsrobotics.com/wp-content/uploads/2021/04/cropped-cropped-Jenkins-logo-transparent-1.png"
            alt="Jenkins Robotics" width="42" height="42" loading="lazy">
       <div>
-        <div class="foot-line">{{REPO_NAME}} · Apache-2.0</div>
+        <div class="foot-line">JaegerHardware · Apache-2.0</div>
         <div class="foot-sub">
           A <a href="https://jenkinsrobotics.com" target="_blank" rel="noopener">Jenkins Robotics</a>
           project — part of the Jaeger ecosystem, built on
@@ -504,9 +494,9 @@
     <div class="foot-cols">
       <div class="foot-col">
         <div class="foot-h">Project</div>
-        <a href="https://github.com/JenkinsRobotics/{{REPO_NAME}}" target="_blank" rel="noopener">GitHub repo</a>
-        <a href="https://github.com/JenkinsRobotics/{{REPO_NAME}}/blob/master/README.md" target="_blank" rel="noopener">README</a>
-        <a href="https://github.com/JenkinsRobotics/{{REPO_NAME}}/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/JenkinsRobotics/jaeger-module-hardware" target="_blank" rel="noopener">GitHub repo</a>
+        <a href="https://github.com/JenkinsRobotics/jaeger-module-hardware/blob/master/README.md" target="_blank" rel="noopener">README</a>
+        <a href="https://github.com/JenkinsRobotics/jaeger-module-hardware/issues" target="_blank" rel="noopener">Issues</a>
       </div>
       <div class="foot-col">
         <div class="foot-h">Ecosystem</div>

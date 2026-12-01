@@ -1,0 +1,5 @@
+# Panel conversion: resize, levels and colour order.
+pillow>=10.0
+
+# NOT listed yet: jaeger-os. Nothing here imports it until the display driver node lands (STATUS.md);
+# add `jaeger-os>=0.10` then, as a version spec, never a git URL (see jaeger-module-animation/requirements.txt).

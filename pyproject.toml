@@ -1,0 +1,31 @@
+# JaegerHardware — packaging + dev-tooling config. Same shape as jaeger-module-animation.
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jaeger-hardware"
+description = "The hardware module for the Jaeger ecosystem: panel conversion, the hardware stream and display drivers. Persona-free, pack-agnostic, pins JaegerOS only."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = "Apache-2.0"
+dynamic = ["version", "dependencies"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff"]
+
+[tool.setuptools.dynamic]
+version = { attr = "jaeger_hardware.__version__" }
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["jaeger_hardware*"]
+
+[tool.pytest.ini_options]
+testpaths = ["jaeger_hardware/tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
