@@ -44,16 +44,17 @@ def convert(rgb, size, cal):
     """One frame (rgb bytes at size = (width, height)) as the panel's own bytes: letterboxed into its shape, averaged
     down (not point-sampled: a small panel shows every skipped pixel), levelled, and in its colour order."""
     image = Image.frombytes("RGB", size, rgb)
-    scale = min(cal.width / size[0], cal.height / size[1])
+    # width and height are the panel as its driver addresses it. Turned a quarter, the picture is laid out for the
+    # panel on its side (height x width) and then turned, so nothing is stretched.
+    upright = (cal.height, cal.width) if cal.rotate in (90, 270) else (cal.width, cal.height)
+    scale = min(upright[0] / size[0], upright[1] / size[1])
     fitted = image.resize((max(1, round(size[0] * scale)), max(1, round(size[1] * scale))), Image.BOX)
-    panel = Image.new("RGB", (cal.width, cal.height))
-    panel.paste(fitted, ((cal.width - fitted.width) // 2, (cal.height - fitted.height) // 2))
+    panel = Image.new("RGB", upright)
+    panel.paste(fitted, ((upright[0] - fitted.width) // 2, (upright[1] - fitted.height) // 2))
     if cal.flip:
         panel = panel.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     if TURNS[cal.rotate]:
-        panel = panel.transpose(TURNS[cal.rotate])   # a square panel keeps its size; a wide one is described as mounted
-        if panel.size != (cal.width, cal.height):
-            panel = panel.resize((cal.width, cal.height), Image.BOX)
+        panel = panel.transpose(TURNS[cal.rotate])
     panel = panel.point(curve(cal) * 3)
     if cal.order != "RGB":
         bands = dict(zip("RGB", panel.split()))

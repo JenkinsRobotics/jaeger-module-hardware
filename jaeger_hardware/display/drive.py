@@ -53,7 +53,7 @@ def main(argv=None):
     panel = Dry(args.width, args.height) if args.dry else SerialPanel(args.port, args.baud, args.width, args.height)
     try:
         print(f"{run(args.url, panel, limit=args.frames)} frames shown")
-    except (ValueError, KeyboardInterrupt) as exc:
+    except (ValueError, ConnectionError, KeyboardInterrupt) as exc:
         sys.exit(str(exc) or 0)
     finally:
         panel.close()

@@ -5,6 +5,7 @@
 The address is any stream in the wire format (stream.py): the engine's own (/stream) or an app's panel stream
 (/hardware/stream). It reconnects when the app restarts, so a driver started once keeps its panel lit.
 """
+import http.client
 import struct
 import time
 import urllib.request
@@ -26,7 +27,7 @@ def frames(url, retry_s=2.0, timeout=10, attempts=None, wait=time.sleep):
                         break                              # cut off mid-frame: connect again
                     if width:
                         yield width, height, number, pixels
-        except OSError:
+        except (OSError, http.client.HTTPException):
             pass                                           # the app is not up yet, or went away
         if attempts is None or tried < attempts:
             wait(retry_s)

@@ -10,6 +10,9 @@ per cable, so neither has a default that could be mistaken for the truth. Not ye
 """
 
 
+GONE_AFTER = 30                    # frames in a row the line refuses before the panel is taken to be gone (a second, at 30 a second)
+
+
 def line(pixels):
     """One frame as the bytes sent down the line."""
     return b"FM[" + pixels.hex().encode() + b"]\n"
@@ -23,7 +26,7 @@ class SerialPanel:
             opener = lambda p, b: serial.Serial(p, b, write_timeout=1)   # noqa: E731
         self.width, self.height = width, height
         self.line = opener(port, baud)
-        self.sent = self.dropped = 0
+        self.sent = self.dropped = self._failing = 0
 
     def show(self, pixels):
         if len(pixels) != self.width * self.height * 3:
@@ -31,8 +34,12 @@ class SerialPanel:
         try:
             self.line.write(line(pixels))
             self.sent += 1
-        except OSError:                          # the line is busy or timed out: this frame is dropped, the next is tried
+            self._failing = 0
+        except OSError as exc:                   # the line is busy or timed out: this frame is dropped, the next is tried
             self.dropped += 1
+            self._failing += 1
+            if self._failing >= GONE_AFTER:      # not a busy line: the panel is unplugged or the port is wrong
+                raise ConnectionError(f"The panel has taken no frame for {GONE_AFTER} in a row: {exc}") from exc
 
     def close(self):
         self.line.close()

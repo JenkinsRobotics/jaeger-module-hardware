@@ -31,6 +31,24 @@ def test_a_panel_mounted_turned_or_mirrored_shows_the_picture_upright():
             Calibration(**bad)
 
 
+def test_a_wide_panel_mounted_on_its_side_is_not_stretched():
+    square = Image.new("RGB", (8, 8), (255, 255, 255)).tobytes()
+    out = Image.frombytes("RGB", (4, 2), convert(square, (8, 8), Calibration(width=4, height=2, rotate=90)))
+    lit = [(x, y) for y in range(2) for x in range(4) if out.getpixel((x, y)) != (0, 0, 0)]
+    assert lit == [(1, 0), (2, 0), (1, 1), (2, 1)]            # a 2 x 2 square in the middle, as on the upright panel
+
+
+def test_a_panel_that_is_gone_is_said_not_fed_for_ever():
+    class Dead:
+        def write(self, data): raise OSError("device not configured")
+        def close(self): pass
+    panel = SerialPanel("x", 1, 1, 1, opener=lambda p, b: Dead())
+    with pytest.raises(ConnectionError, match="30 in a row"):
+        for _ in range(40):
+            panel.show(b"\x00\x00\x00")
+    assert panel.dropped == 30
+
+
 def test_a_frame_goes_down_the_line_as_the_matrix_command():
     assert line(bytes([255, 0, 16, 1, 2, 3])) == b"FM[ff0010010203]\n"
 
