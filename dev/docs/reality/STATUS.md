@@ -4,7 +4,19 @@
 > this file in the same commit — see `CONVENTIONS.md` → "STATUS stays
 > truthful."
 
-## Current state — November 30, 2026
+## Release 0.2.0 — December 2, 2026
+
+Publishes the committed hardware work with the package and release marker at
+0.2.0. Implemented functionality includes calibrated panel conversion, mounting
+transforms, resilient frame-stream reading, the serial display driver and the
+`python -m jaeger_hardware.display.drive` command with dry-run operation. These supersede the
+initial display-driver limitation in the historical entry below.
+
+Validation: 17 tests passed; full Ruff checks passed after test formatting fixes.
+A clean wheel builds without bytecode. The module still has no JaegerOS bus node
+or module.yaml, and this release does not claim physical-device qualification.
+
+## Initial state — November 30, 2026
 
 - **Repo:** `jaeger-module-hardware` (JaegerHardware, `jaeger_hardware`)
   — the hardware side of a Jaeger robot.

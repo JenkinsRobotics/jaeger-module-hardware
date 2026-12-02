@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/JenkinsRobotics/jaeger-module-hardware/releases"><img src="https://img.shields.io/badge/version-0.1.0-2EA44F?style=for-the-badge" alt="Version"></a>
+  <a href="https://github.com/JenkinsRobotics/jaeger-module-hardware/releases"><img src="https://img.shields.io/badge/version-0.2.0-2EA44F?style=for-the-badge" alt="Version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2EA44F?style=for-the-badge" alt="License"></a>
   <img src="https://img.shields.io/badge/python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11+">
 </p>
@@ -33,8 +33,9 @@ it does not import the renderer or the agent.
 
 ## Status
 
-Implemented: panel conversion and the panel stream. Planned: display drivers,
-a JaegerOS bus node, and Mochi importing this module instead of its own copy.
+Implemented: panel conversion/mounting, resilient stream reading, serial-panel
+output and a drive command with a dry-run mode. A JaegerOS bus node and physical
+panel qualification remain planned.
 See [`dev/docs/reality/STATUS.md`](dev/docs/reality/STATUS.md).
 
 ## Install
