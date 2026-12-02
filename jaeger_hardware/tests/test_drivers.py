@@ -29,7 +29,7 @@ def test_a_panel_mounted_turned_or_mirrored_shows_the_picture_upright():
     assert corners(rotate=180) == [WHITE, BLUE, GREEN, RED]
     assert corners(rotate=270) == [GREEN, WHITE, RED, BLUE]
     assert corners(flip=True) == [GREEN, RED, WHITE, BLUE]
-    for bad in (dict(rotate=45), dict(flip="yes")):
+    for bad in ({"rotate": 45}, {"flip": "yes"}):
         with pytest.raises(ValueError):
             Calibration(**bad)
 

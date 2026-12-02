@@ -2,7 +2,9 @@
 
 Release CI follow-up: use the supported macOS 15 runner; GitHub cancelled
 the macOS 14 jobs before execution because that runner configuration is no longer
-supported. Runtime/package contents and the published version tag are unchanged.
+supported. The published version tag is unchanged. Follow-up import formatting and a
+small serial-opener cleanup satisfy the newer hosted Ruff defaults without
+changing driver behavior.
 
 > Truthful, or it's worthless. Any commit that changes behavior updates
 > this file in the same commit — see `CONVENTIONS.md` → "STATUS stays

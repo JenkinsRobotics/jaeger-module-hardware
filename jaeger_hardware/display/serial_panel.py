@@ -22,8 +22,10 @@ class SerialPanel:
     def __init__(self, port, baud, width, height, opener=None):
         """opener: (port, baud) -> something with write(bytes) and close(); pyserial's Serial when not given."""
         if opener is None:
-            import serial                       # pyserial, only when a real port is opened
-            opener = lambda p, b: serial.Serial(p, b, write_timeout=1)   # noqa: E731
+            import serial  # pyserial, only when a real port is opened
+
+            def opener(p, b):
+                return serial.Serial(p, b, write_timeout=1)
         self.width, self.height = width, height
         self.line = opener(port, baud)
         self.sent = self.dropped = self._failing = 0
