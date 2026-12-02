@@ -1,5 +1,9 @@
 # STATUS
 
+Release CI follow-up: use the supported macOS 15 runner; GitHub cancelled
+the macOS 14 jobs before execution because that runner configuration is no longer
+supported. Runtime/package contents and the published version tag are unchanged.
+
 > Truthful, or it's worthless. Any commit that changes behavior updates
 > this file in the same commit — see `CONVENTIONS.md` → "STATUS stays
 > truthful."
